@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vita Sana - Il Tuo Percorso di Salute e Fertilità</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary: #22c55e;
+        --primary-dark: #16a34a;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --background: #ffffff;
+        --surface: #f5f5f5;
+        --foreground: #11181c;
+        --muted: #687076;
+        --border: #e5e7eb;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+          Arial, sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        color: var(--foreground);
+        line-height: 1.6;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 40px 20px;
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      }
+
+      header img {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--foreground);
+        margin-bottom: 10px;
+      }
+
+      .subtitle {
+        font-size: 1.1rem;
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+
+      .card {
+        background: white;
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .card-icon {
+        font-size: 2rem;
+      }
+
+      .card-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--foreground);
+      }
+
+      .stat-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--primary);
+        margin-bottom: 8px;
+      }
+
+      .stat-label {
+        font-size: 0.9rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 12px;
+        background: var(--surface);
+        border-radius: 6px;
+        overflow: hidden;
+        margin: 16px 0;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+        border-radius: 6px;
+        transition: width 0.5s ease;
+      }
+
+      .vitamin-list {
+        list-style: none;
+      }
+
+      .vitamin-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        background: var(--surface);
+        border-radius: 12px;
+        margin-bottom: 8px;
+      }
+
+      .vitamin-icon {
+        font-size: 1.5rem;
+      }
+
+      .vitamin-info {
+        flex: 1;
+      }
+
+      .vitamin-name {
+        font-weight: 600;
+        color: var(--foreground);
+      }
+
+      .vitamin-dosage {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .badge-success {
+        background: rgba(34, 197, 94, 0.1);
+        color: var(--success);
+      }
+
+      .badge-warning {
+        background: rgba(245, 158, 11, 0.1);
+        color: var(--warning);
+      }
+
+      .badge-primary {
+        background: rgba(34, 197, 94, 0.1);
+        color: var(--primary);
+      }
+
+      .chart-container {
+        position: relative;
+        height: 300px;
+        margin-top: 20px;
+      }
+
+      .info-box {
+        background: rgba(34, 197, 94, 0.05);
+        border: 2px solid rgba(34, 197, 94, 0.2);
+        border-radius: 16px;
+        padding: 20px;
+        margin-top: 24px;
+        text-align: center;
+      }
+
+      .info-box p {
+        color: var(--foreground);
+        line-height: 1.8;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 40px;
+        padding: 20px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 2rem;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .chart-container {
+          height: 250px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <header>
+        <img
+          src="https://private-us-east-1.manuscdn.com/sessionFile/CqynwgwLcukNprCnsnwM65/sandbox/szGpVJQuVWVXhX8x7fDk1C-img-1_1771062782000_na1fn_aGVhbHRoLXRyYWNrZXItbG9nbw.png?x-oss-process=image/resize,w_1920,h_1920/format,webp/quality,q_80&Expires=1798761600&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvQ3F5bndnd0xjdWtOcHJDbnNud002NS9zYW5kYm94L3N6R3BWSlF1VldWWGhYOHg3ZkRrMUMtaW1nLTFfMTc3MTA2Mjc4MjAwMF9uYTFmbl9hR1ZoYkhSb0xYUnlZV05yWlhJdGJHOW5idy5wbmc~eC1vc3MtcHJvY2Vzcz1pbWFnZS9yZXNpemUsd18xOTIwLGhfMTkyMC9mb3JtYXQsd2VicC9xdWFsaXR5LHFfODAiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTg3NjE2MDB9fX1dfQ__&Key-Pair-Id=K2HSFNDJXOU9YS&Signature=Q3itUFaltelwjP9A70DNARiYHvuuFE1Fv93O2MEiCFqiWtZRfq3nlWbZOBXr9p-Z8Yl7prv016~O3teBWVQJm1APogVaUwzQebgaHef9oQzvJQjHFjWvwBC92JoPPacGkp1gZSuvpt9bwHB18a1x9D5sokpXW-NvCg~Ka4mHIaDfR6aUOHkbRAQLeQ-naYAQuWAlMrUUftw9vL9h682gqag4omEVQBZJr54P-9Y~ANIsg5ih6QzokXo7M10l8SqkJooZc3BXibXFeZbapquZQMy5gkYWOVjvK-NEfmkWoSVxBsGZxXduMtGQldZA2yR8h2uaJ-8WJwSBlqOcwr8jdA__"
+          alt="Vita Sana Logo"
+        />
+        <h1>🌱 Vita Sana</h1>
+        <p class="subtitle">
+          Il Tuo Percorso Personalizzato per Dimagrimento e Fertilità Maschile
+        </p>
+      </header>
+
+      <!-- Stats Grid -->
+      <div class="grid">
+        <!-- Weight Progress -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">⚖️</span>
+            <h2 class="card-title">Peso Corporeo</h2>
+          </div>
+          <div class="stat-value">85.0 kg</div>
+          <div class="stat-label">Peso Iniziale</div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 60%"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-top: 8px">
+            <span style="font-size: 0.9rem; color: var(--muted)">Attuale: 79.5 kg</span>
+            <span style="font-size: 0.9rem; color: var(--primary); font-weight: 600"
+              >-5.5 kg 🎉</span
+            >
+          </div>
+        </div>
+
+        <!-- Adherence -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">📊</span>
+            <h2 class="card-title">Aderenza Vitamine</h2>
+          </div>
+          <div class="stat-value">87%</div>
+          <div class="stat-label">Aderenza Complessiva</div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 87%"></div>
+          </div>
+          <div style="margin-top: 12px">
+            <span class="badge badge-success">🌟 Eccellente!</span>
+          </div>
+        </div>
+
+        <!-- Streak -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">🔥</span>
+            <h2 class="card-title">Streak Attuale</h2>
+          </div>
+          <div class="stat-value">21 giorni</div>
+          <div class="stat-label">Giorni Consecutivi</div>
+          <div style="margin-top: 16px; text-align: center">
+            <p style="color: var(--muted); font-size: 0.9rem">
+              Continua così! Ogni giorno conta.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vitamins List -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">💊</span>
+          <h2 class="card-title">Le Tue Vitamine</h2>
+        </div>
+        <ul class="vitamin-list">
+          <li class="vitamin-item">
+            <span class="vitamin-icon">☀️</span>
+            <div class="vitamin-info">
+              <div class="vitamin-name">Vitamina D3 + K2</div>
+              <div class="vitamin-dosage">4000 UI</div>
+            </div>
+            <span class="badge badge-primary">Mattina</span>
+          </li>
+          <li class="vitamin-item">
+            <span class="vitamin-icon">🐟</span>
+            <div class="vitamin-info">
+              <div class="vitamin-name">Omega-3</div>
+              <div class="vitamin-dosage">2g</div>
+            </div>
+            <span class="badge badge-primary">Mattina</span>
+          </li>
+          <li class="vitamin-item">
+            <span class="vitamin-icon">⚡</span>
+            <div class="vitamin-info">
+              <div class="vitamin-name">CoQ10</div>
+              <div class="vitamin-dosage">200 mg</div>
+            </div>
+            <span class="badge badge-warning">Pranzo</span>
+          </li>
+          <li class="vitamin-item">
+            <span class="vitamin-icon">💪</span>
+            <div class="vitamin-info">
+              <div class="vitamin-name">L-Carnitina</div>
+              <div class="vitamin-dosage">2g</div>
+            </div>
+            <span class="badge badge-warning">Pranzo</span>
+          </li>
+          <li class="vitamin-item">
+            <span class="vitamin-icon">🛡️</span>
+            <div class="vitamin-info">
+              <div class="vitamin-name">Zinco + Selenio</div>
+              <div class="vitamin-dosage">Zinco 10-20mg, Selenio 100mcg</div>
+            </div>
+            <span class="badge badge-warning">Pranzo</span>
+          </li>
+          <li class="vitamin-item">
+            <span class="vitamin-icon">🌟</span>
+            <div class="vitamin-info">
+              <div class="vitamin-name">Complesso B</div>
+              <div class="vitamin-dosage">Completo (B1-B12)</div>
+            </div>
+            <span class="badge badge-primary">Mattina</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid">
+        <!-- Weight Chart -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">📈</span>
+            <h2 class="card-title">Andamento Peso</h2>
+          </div>
+          <div class="chart-container">
+            <canvas id="weightChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Adherence Chart -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-icon">📊</span>
+            <h2 class="card-title">Aderenza Settimanale</h2>
+          </div>
+          <div class="chart-container">
+            <canvas id="adherenceChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info Box -->
+      <div class="info-box">
+        <p>
+          <strong>💡 Ricorda:</strong> Assumere le vitamine per almeno 3-6 mesi per vedere
+          miglioramenti nella qualità dello sperma. Il ciclo di produzione degli
+          spermatozoi è di circa 74 giorni. Mantieni uno stile di vita sano: evita fumo e
+          alcol, riduci lo stress, fai esercizio fisico regolare.
+        </p>
+      </div>
+
+      <!-- Footer -->
+      <footer>
+        <p>
+          Vita Sana - Health & Fertility Tracker | Versione 1.0.0<br />
+          Dati aggiornati al
+          <span id="currentDate"></span>
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      // Set current date
+      document.getElementById("currentDate").textContent = new Date().toLocaleDateString(
+        "it-IT",
+        {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        }
+      );
+
+      // Weight Chart
+      const weightCtx = document.getElementById("weightChart").getContext("2d");
+      const weightChart = new Chart(weightCtx, {
+        type: "line",
+        data: {
+          labels: [
+            "Sett 1",
+            "Sett 2",
+            "Sett 3",
+            "Sett 4",
+            "Sett 5",
+            "Sett 6",
+            "Sett 7",
+            "Sett 8",
+          ],
+          datasets: [
+            {
+              label: "Peso (kg)",
+              data: [85.0, 84.2, 83.5, 82.8, 82.0, 81.2, 80.5, 79.5],
+              borderColor: "#22c55e",
+              backgroundColor: "rgba(34, 197, 94, 0.1)",
+              tension: 0.4,
+              fill: true,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false,
+            },
+            tooltip: {
+              backgroundColor: "rgba(0, 0, 0, 0.8)",
+              padding: 12,
+              titleFont: { size: 14 },
+              bodyFont: { size: 13 },
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              min: 75,
+              max: 90,
+              ticks: {
+                callback: function (value) {
+                  return value + " kg";
+                },
+              },
+            },
+          },
+        },
+      });
+
+      // Adherence Chart
+      const adherenceCtx = document.getElementById("adherenceChart").getContext("2d");
+      const adherenceChart = new Chart(adherenceCtx, {
+        type: "bar",
+        data: {
+          labels: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"],
+          datasets: [
+            {
+              label: "Vitamine Assunte",
+              data: [6, 6, 5, 6, 6, 4, 6],
+              backgroundColor: "#22c55e",
+              borderRadius: 8,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false,
+            },
+            tooltip: {
+              backgroundColor: "rgba(0, 0, 0, 0.8)",
+              padding: 12,
+              callbacks: {
+                label: function (context) {
+                  return context.parsed.y + " / 6 vitamine";
+                },
+              },
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 6,
+              ticks: {
+                stepSize: 1,
+              },
+            },
+          },
+        },
+      });
+    </script>
+  </body>
+</html>
